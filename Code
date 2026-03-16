@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiverse Mayhem - v3.0.7-m (Reel Strip 1000)</title>
+    <style>
+        :root {
+            --color-primary: #9400D3; /* Dark Violet */
+            --color-secondary: #4B0082; /* Indigo */
+            --color-accent: #00FFFF; /* Aqua */
+            --color-text: #FFFFFF;
+            --color-dark: #1a1a2e;
+            --color-dark-ui: #2a2a4e;
+            --color-gold: #FFD700;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--color-dark);
+            color: var(--color-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 1000px;
+            border: 3px solid var(--color-primary);
+            background-color: var(--color-dark-ui);
+            border-radius: 15px;
+            box-shadow: 0 0 30px var(--color-primary);
+            display: flex;
+            flex-direction: column;
+            position: relative; 
+        }
+        
+        #alien-multiplier-display {
+            position: absolute;
+            top: 100px;
+            right: -150px; 
+            width: 120px;
+            background: var(--color-accent);
+            color: var(--color-dark);
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid var(--color-text);
+            text-align: center;
+            display: none; 
+            z-index: 50;
+        }
+        
+        #alien-multiplier-display span {
+            display: block;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        #alien-multiplier-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        #header-title {
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--color-accent);
+            padding: 15px;
+            border-bottom: 2px solid var(--color-primary);
+            text-shadow: 0 0 10px var(--color-accent);
+        }
+
+        #game-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 10px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin: 20px;
+            min-height: 500px;
+        }
+
+        .symbol-cell {
+            width: 100%;
+            height: 100px;
+            background-color: var(--color-secondary);
+            border: 2px solid var(--color-primary);
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative; 
+        }
+        
+        .cell-multiplier {
+            position: absolute;
+            top: 2px;
+            left: 5px;
+            font-size: 0.5em;
+            font-weight: bold;
+            color: var(--color-text);
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 2px 4px;
+            border-radius: 3px;
+            display: none; 
+            z-index: 2;
+        }
+
+        .symbol-cell.zeus-wild-reel {
+            background-color: #4a0000;
+            border-color: var(--color-gold);
+        }
+
+        .symbol-cell.winning {
+            background-color: var(--color-gold);
+            color: var(--color-dark);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--color-gold);
+        }
+
+        .symbol-cell.empty {
+            background-color: transparent;
+            border-color: #4B0082;
+            opacity: 0;
+        }
+        
+        .symbol-cell.empty .cell-multiplier {
+            display: none;
+        }
+
+        #game-ui {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--color-dark-ui);
+            border-top: 2px solid var(--color-primary);
+        }
+
+        #info-display {
+            display: flex;
+            gap: 20px;
+        }
+
+        .info-box {
+            background: var(--color-dark);
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .info-box span {
+            display: block;
+            font-size: 0.8em;
+            color: var(--color-accent);
+        }
+        
+        #win-display {
+            color: var(--color-gold);
+            font-weight: bold;
+        }
+
+        #controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .game-button, .ui-button {
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--color-text);
+        }
+
+        .game-button {
+            background-color: var(--color-primary);
+        }
+
+        #spin-button {
+            background-color: var(--color-accent);
+            color: var(--color-dark);
+            font-size: 1.5em;
+            padding: 15px 30px;
+        }
+        
+        #buy-bonus-button {
+            background-color: var(--color-gold);
+            color: var(--color-dark);
+        }
+
+        .ui-button {
+            background-color: var(--color-secondary);
+            font-size: 0.9em;
+            padding: 8px 12px;
+        }
+
+        #system-controls {
+            padding: 0 20px 10px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* --- MODAL STYLES (Unchanged) --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--color-dark-ui);
+            margin: auto;
+            padding: 20px;
+            border: 2px solid var(--color-primary);
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 0 30px var(--color-accent);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--color-primary);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5em;
+            color: var(--color-accent);
+        }
+        
+        .modal-close-button {
+            font-size: 2em;
+            color: var(--color-text);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        #bonus-buy-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bonus-buy-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--color-dark);
+            border: 1px solid var(--color-secondary);
+            border-radius: 5px;
+        }
+        
+        .bonus-buy-option-details {
+            font-size: 1.1em;
+        }
+        
+        .bonus-buy-option-details span {
+            font-size: 0.8em;
+            color: var(--color-accent);
+            display: block;
+        }
+
+        .bonus-buy-button {
+            padding: 10px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: var(--color-gold);
+            color: var(--color-dark);
+        }
+        
+        .bonus-buy-button.battle-bonus {
+            background-color: #FF6347;
+            color: var(--color-text);
+        }
+
+        /* NEW: Battle Bonus Modal Choices */
+        #battle-bonus-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .battle-bonus-choice {
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            background: var(--color-primary);
+            color: var(--color-text);
+            border: 2px solid var(--color-accent);
+        }
+        
+        .battle-bonus-choice:hover {
+            background: var(--color-secondary);
+        }
+
+        /* --- MOBILE REFACTOR CSS --- */
+        @media (max-width: 1200px) {
+            #alien-multiplier-display {
+                top: auto;
+                bottom: 20px;
+                right: 20px;
+                width: 100px;
+                padding: 10px;
+                right: 10px;
+            }
+            #alien-multiplier-value { font-size: 2em; }
+        }
+        
+        @media (max-width: 1024px) {
+            #game-container { width: 98vw; max-width: 98vw; border-width: 2px; }
+            #game-grid { min-height: 400px; gap: 8px; padding: 15px; margin: 15px; }
+            .symbol-cell { height: 80px; font-size: 1.8em; }
+            #game-ui { flex-direction: column; padding: 15px; gap: 15px; }
+            #info-display { width: 100%; justify-content: space-around; }
+            .info-box { min-width: 120px; font-size: 1em; }
+            #controls { width: 100%; justify-content: space-around; }
+            .game-button, .ui-button { padding: 10px 15px; font-size: 0.9em; }
+            #spin-button { font-size: 1.3em; padding: 12px 25px; }
+        }
+
+        @media (max-width: 600px) {
+            body { overflow: auto; min-height: 0; }
+            #game-container { border-radius: 0; border: none; width: 100vw; max-width: 100vw; min-height: 100vh; }
+            #header-title { font-size: 1.5em; padding: 10px; }
+            #game-grid { gap: 5px; padding: 10px; margin: 10px; min-height: 320px; }
+            .symbol-cell { height: 50px; font-size: 1.2em; border-width: 1px; }
+            .cell-multiplier { font-size: 0.4em; }
+            #game-ui { padding: 10px; gap: 10px; }
+            .info-box { padding: 8px 10px; font-size: 0.9em; min-width: 100px; }
+            #controls { gap: 5px; }
+            .game-button, .ui-button { padding: 8px 10px; font-size: 0.8em; }
+            #spin-button { font-size: 1.1em; padding: 10px 20px; }
+            #system-controls { padding: 0 10px 10px; gap: 5px; }
+            .modal-content { width: 95%; padding: 15px; }
+            .bonus-buy-option, #battle-bonus-options { flex-direction: column; }
+            
+            #alien-multiplier-display {
+                bottom: 10px;
+                right: 10px;
+                width: 80px;
+                padding: 5px;
+            }
+            #alien-multiplier-value { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="alien-multiplier-display">
+            <span>MULTIPLIER</span>
+            <div id="alien-multiplier-value">x1</div>
+        </div>
+
+        <div id="header-title">MULTIVERSE MAYHEM</div>
+        <div id="game-grid"></div>
+
+        <div id="game-ui">
+            <div id="info-display">
+                <div class="info-box">
+                    <span>Balance</span>
+                    <div id="balance-display">$10,000.00</div>
+                </div>
+                <div class="info-box">
+                    <span>Current Bet</span>
+                    <input type="number" id="bet-input" value="1.00" step="0.10" min="0.10" style="width: 80px; text-align: center;">
+                </div>
+                <div class="info-box">
+                    <span>Total Win</span>
+                    <div id="win-display">$0.00</div>
+                </div>
+            </div>
+
+            <div id="controls">
+                <button id="autospin-button" class="game-button">Autospin</button>
+                <button id="buy-bonus-button" class="game-button">Buy Bonus</button>
+                <button id="spin-button">SPIN</button>
+            </div>
+        </div>
+
+        <div id="system-controls">
+            <button id="maxbet-button" class="ui-button">Max Bet</button>
+            <button id="volume-button" class="ui-button">Volume: On</button>
+            <button id="menu-button" class="ui-button">Menu</button>
+        </div>
+    </div>
+
+    <div id="autospin-modal" class="modal"> </div>
+
+    <div id="bonus-buy-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Purchase Bonus Feature</h2>
+                <button id="bonus-buy-close-button" class="modal-close-button">&times;</button>
+            </div>
+            <div id="bonus-buy-options">
+                </div>
+        </div>
+    </div>
+    
+    <div id="battle-bonus-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Choose Your Super Bonus!</h2>
+            </div>
+            <div id="battle-bonus-options">
+                <div class="battle-bonus-choice" data-choice="cleopatra">Super Cleopatra</div>
+                <div class="battle-bonus-choice" data-choice="zeus">Super Zeus</div>
+                <div class="battle-bonus-choice" data-choice="cowboy">Super Cowboy</div>
+                <div class="battle-bonus-choice" data-choice="alien">Super Alien</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- LCG RNG CLASS IMPLEMENTATION ---
+            const RNG_SEED = 12345; 
+            let currentSeed = RNG_SEED;
+
+            const RNG = {
+                nextFloat: function() {
+                    currentSeed = (currentSeed * 1664525 + 1013904223) % 4294967296;
+                    return currentSeed / 4294967296;
+                },
+                range: function(min, max) {
+                    return Math.floor(RNG.nextFloat() * (max - min + 1)) + min;
+                }
+            };
+
+            // --- CONSTANTS & STATE ---
+            
+            const SYMBOLS = {
+                'SC': '🌌', 'WD': '🌀', 
+                'H1': '⚡️', 'H2': '👽', 'H3': '🤠', 
+                'L1': 'A', 'L2': 'K', 'L3': 'Q', 'L4': 'J'
+            };
+            const BASE_SYMBOLS = ['H1', 'H2', 'H3', 'L1', 'L2', 'L3', 'L4', 'SC'];
+            
+            // --- MODIFIED: WEIGHTED REEL STRIP DEFINITION (Scaled to 1000) ---
+            const REEL_STRIP_WEIGHTS = [];
+            
+            const Weights = {
+                'SC': 40,  // 4.0% (Cleopatra)
+                'WD': 30,  // 3.0%
+                'H1': 40,  // 4.0% (Zeus)
+                'H2': 40,  // 4.0% (Alien)
+                'H3': 40,  // 4.0% (Cowboy)
+                'L1': 190, // 19.0%
+                'L2': 190, // 19.0%
+                'L3': 190, // 19.0%
+                'L4': 190  // 19.0%
+            };
+            
+            // Fill the weighted reel strip (Total weight = 1000)
+            for (const key in Weights) {
+                for (let i = 0; i < Weights[key]; i++) {
+                    REEL_STRIP_WEIGHTS.push(key);
+                }
+            }
+            const totalWeight = REEL_STRIP_WEIGHTS.length;
+            if (totalWeight !== 1000) {
+                 console.error(`RTP ERROR: Total reel weight is ${totalWeight}, not 1000.`);
+            }
+            
+            const BONUS_TRIGGER_THRESHOLD = 3; 
+            const MAX_BET_VALUE = 5.00; 
+            
+            const CLEO_STARTING_SPINS = 10;
+            const CLEO_RESURRECTION_SPIN_AWARD = 2;
+            const CLEO_TUMBLE_REQUIREMENT = 4;
+            
+            const ZEUS_STARTING_SPINS = 10;
+            
+            const COWBOY_STARTING_SPINS = 10;
+            const COWBOY_MAX_CELL_MULTIPLIER = 128;
+            
+            const ALIEN_STARTING_SPINS = 10;
+            const ALIEN_BOMB_MULTIPLIERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 50, 100, 500];
+            
+            const GRID_ROWS = 5;
+            const GRID_COLS = 6;
+            const ANIMATION_DURATION = 300; 
+            const BASE_BALANCE = 10000;
+            
+            const BONUS_OPTIONS = [
+                { id: 'cleopatra', name: 'Cleopatra Bonus', cost: 100 },
+                { id: 'zeus', name: 'Zeus Bonus', cost: 100 },
+                { id: 'cowboy', name: 'Cowboy Bonus', cost: 100 },
+                { id: 'alien', name: 'Alien Bonus', cost: 100 },
+                { id: 'battle', name: 'Battle Bonus', cost: 150 }
+            ];
+
+            let gameState = {
+                balance: BASE_BALANCE,
+                currentBet: 1.00,
+                isSpinning: false, 
+                isAudioOn: true,
+                activeBonus: null,
+                currentSpinWin: 0,
+                isInFreeSpins: false,
+                freeSpinsRemaining: 0,
+                bonusTotalWin: 0,
+                resurrectedSymbols: new Set(),
+                currentTumbleCount: 0,
+                zeusMultipliers: [1, 1, 1, 1, 1, 1],
+                cowboyMultipliers: [],
+                globalMultiplier: 1,
+                isAutospinning: false,
+                autospinInterval: null
+            };
+            
+            let gridCells = []; 
+            const clickEvent = 'click'; 
+
+            // --- UI ELEMENTS ---
+            const gameGrid = document.getElementById('game-grid');
+            const balanceDisplay = document.getElementById('balance-display');
+            const winDisplay = document.getElementById('win-display');
+            const betInput = document.getElementById('bet-input');
+            const spinButton = document.getElementById('spin-button');
+            const autospinButton = document.getElementById('autospin-button');
+            const bonusBuyButton = document.getElementById('buy-bonus-button');
+            const maxBetButton = document.getElementById('maxbet-button');
+            const volumeButton = document.getElementById('volume-button');
+            const menuButton = document.getElementById('menu-button');
+            
+            const bonusBuyModal = document.getElementById('bonus-buy-modal');
+            const bonusBuyCloseButton = document.getElementById('bonus-buy-close-button');
+            const bonusBuyOptionsContainer = document.getElementById('bonus-buy-options');
+            
+            const alienMultiplierDisplay = document.getElementById('alien-multiplier-display');
+            const alienMultiplierValue = document.getElementById('alien-multiplier-value');
+            
+            const battleBonusModal = document.getElementById('battle-bonus-modal');
+            const battleBonusOptionsContainer = document.getElementById('battle-bonus-options');
+
+            // --- CORE FUNCTIONS ---
+
+            /**
+             * MODIFIED: Uses 1000-position weighted reel strip.
+             */
+            function getRandomBaseSymbol() {
+                const randomIndex = Math.floor(RNG.nextFloat() * totalWeight);
+                const randomKey = REEL_STRIP_WEIGHTS[randomIndex];
+                return SYMBOLS[randomKey];
+            }
+            
+            // MODIFIED: Cleo symbols come from the same weighted strip
+            function getCleoSymbol() {
+                const randomKey = REEL_STRIP_WEIGHTS[Math.floor(RNG.nextFloat() * totalWeight)];
+                
+                if (gameState.resurrectedSymbols.has(randomKey)) {
+                    return SYMBOLS.WD;
+                }
+                return SYMBOLS[randomKey];
+            }
+            
+            function getCowboySymbol() { return getRandomBaseSymbol(); }
+            function getAlienSymbol() { return getRandomBaseSymbol(); }
+
+
+            function checkForBonusTrigger() {
+                const triggerSymbols = {
+                    [SYMBOLS.H1]: 'zeus',
+                    [SYMBOLS.H2]: 'alien',
+                    [SYMBOLS.H3]: 'cowboy',
+                    [SYMBOLS.SC]: 'cleopatra'
+                };
+                
+                const triggerCounts = {};
+                
+                gridCells.flat().forEach(cell => {
+                    const symbol = cell.childNodes[1].nodeValue;
+                    if (triggerSymbols[symbol]) {
+                        triggerCounts[symbol] = (triggerCounts[symbol] || 0) + 1;
+                    }
+                });
+
+                for (const symbol in triggerCounts) {
+                    if (triggerCounts[symbol] >= BONUS_TRIGGER_THRESHOLD) {
+                        return triggerSymbols[symbol];
+                    }
+                }
+                
+                return null;
+            }
+
+
+            function initializeGrid() {
+                gameGrid.innerHTML = '';
+                gridCells = [];
+                for (let r = 0; r < GRID_ROWS; r++) {
+                    const row = [];
+                    for (let c = 0; c < GRID_COLS; c++) {
+                        const cell = document.createElement('div');
+                        cell.classList.add('symbol-cell');
+                        cell.dataset.r = r;
+                        cell.dataset.c = c;
+                        
+                        const symbolNode = document.createTextNode(getRandomBaseSymbol());
+                        const multiDiv = document.createElement('div');
+                        multiDiv.classList.add('cell-multiplier');
+                        
+                        cell.appendChild(multiDiv);
+                        cell.appendChild(symbolNode);
+                        
+                        gameGrid.appendChild(cell);
+                        row.push(cell);
+                    }
+                    gridCells.push(row);
+                }
+                console.log("PRO: Ways-to-Win Grid Initialized. RNG Seed: " + RNG_SEED);
+            }
+            
+            function setCellSymbol(cell, symbol) {
+                cell.childNodes[1].nodeValue = symbol;
+            }
+
+            function updateUI() {
+                balanceDisplay.textContent = `$${gameState.balance.toFixed(2)}`;
+                betInput.value = gameState.currentBet.toFixed(2);
+                
+                const isBusy = gameState.isSpinning;
+                spinButton.disabled = isBusy;
+                autospinButton.disabled = isBusy || gameState.isInFreeSpins; 
+                bonusBuyButton.disabled = isBusy || gameState.isInFreeSpins;
+                maxBetButton.disabled = isBusy || gameState.isInFreeSpins;
+                betInput.disabled = isBusy || gameState.isInFreeSpins;
+
+                if (gameState.isInFreeSpins) {
+                    spinButton.textContent = `FREE SPIN (${gameState.freeSpinsRemaining})`;
+                    winDisplay.textContent = `$${gameState.bonusTotalWin.toFixed(2)}`;
+                    bonusBuyButton.style.display = 'none';
+                    autospinButton.style.display = 'none';
+                    
+                    if (gameState.activeBonus === 'alien') {
+                        alienMultiplierDisplay.style.display = 'block';
+                        alienMultiplierValue.textContent = `x${gameState.globalMultiplier}`;
+                    }
+                    
+                } else {
+                    spinButton.textContent = isBusy ? "TUMBLING..." : "SPIN";
+                    if (gameState.isAutospinning) {
+                        autospinButton.textContent = "STOP SPIN";
+                        spinButton.disabled = true;
+                    } else {
+                        autospinButton.textContent = "Autospin";
+                        spinButton.disabled = isBusy;
+                    }
+
+                    winDisplay.textContent = `$${gameState.currentSpinWin.toFixed(2)}`;
+                    bonusBuyButton.style.display = 'block';
+                    autospinButton.style.display = 'block';
+                    alienMultiplierDisplay.style.display = 'none';
+                }
+                
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const isZeusReel = gameState.zeusMultipliers[c] > 1;
+                    for (let r = 0; r < GRID_ROWS; r++) {
+                        gridCells[r][c].classList.toggle('zeus-wild-reel', isZeusReel);
+                    }
+                }
+                
+                const isCowboy = gameState.activeBonus === 'cowboy';
+                for (let r = 0; r < GRID_ROWS; r++) {
+                    for (let c = 0; c < GRID_COLS; c++) {
+                        const multiOverlay = gridCells[r][c].querySelector('.cell-multiplier');
+                        if (isCowboy && gameState.cowboyMultipliers[r][c] > 0) {
+                            multiOverlay.textContent = `x${gameState.cowboyMultipliers[r][c]}`;
+                            multiOverlay.style.display = 'block';
+                        } else {
+                            multiOverlay.style.display = 'none';
+                        }
+                    }
+                }
+            }
+            
+            function startSpin() {
+                if (gameState.isSpinning) return;
+                
+                let symbolGenerator = getRandomBaseSymbol; 
+                gameState.currentTumbleCount = 0;
+                
+                if (gameState.isInFreeSpins) {
+                    if (gameState.freeSpinsRemaining <= 0) return;
+                    gameState.freeSpinsRemaining--;
+                    console.log(`PRO: Free Spin initiated. ${gameState.freeSpinsRemaining} remaining.`);
+                    
+                    if (gameState.activeBonus === 'cleopatra') { symbolGenerator = getCleoSymbol; } 
+                    else if (gameState.activeBonus === 'cowboy') { symbolGenerator = getCowboySymbol; } 
+                    else if (gameState.activeBonus === 'alien') { symbolGenerator = getAlienSymbol; } 
+                    else if (gameState.activeBonus === 'zeus') { symbolGenerator = getRandomBaseSymbol; }
+                    
+                } else {
+                    const betAmount = parseFloat(betInput.value);
+                    if (gameState.balance < betAmount) {
+                        console.warn("PRO: Insufficient funds for spin.");
+                        alert("Insufficient funds to spin."); 
+                        stopAutospin();
+                        return;
+                    }
+                    gameState.currentBet = betAmount;
+                    gameState.balance -= betAmount;
+                    gameState.currentSpinWin = 0; 
+                }
+                
+                gameState.isSpinning = true; 
+                
+                gridCells.flat().forEach(cell => {
+                    setCellSymbol(cell, symbolGenerator());
+                    cell.classList.remove('winning', 'empty');
+                    cell.style.opacity = 1;
+                });
+                
+                if (gameState.activeBonus === 'zeus') {
+                    for (let c = 0; c < GRID_COLS; c++) {
+                        if (gameState.zeusMultipliers[c] > 1) {
+                            for (let r = 0; r < GRID_ROWS; r++) {
+                                setCellSymbol(gridCells[r][c], SYMBOLS.WD);
+                            }
+                        }
+                    }
+                }
+                
+                updateUI();
+                
+                setTimeout(() => checkWinsAndTumble(), ANIMATION_DURATION);
+            }
+
+            // --- UTILITY HANDLERS ---
+
+            function setMaxBet() {
+                gameState.currentBet = MAX_BET_VALUE;
+                betInput.value = MAX_BET_VALUE.toFixed(2);
+                updateUI();
+                console.log(`PRO: Bet set to MAX_BET: $${MAX_BET_VALUE}`);
+            }
+
+            function toggleVolume() {
+                gameState.isAudioOn = !gameState.isAudioOn;
+                volumeButton.textContent = `Volume: ${gameState.isAudioOn ? 'On' : 'Off'}`;
+                console.log(`PRO: Volume toggled ${gameState.isAudioOn ? 'ON' : 'OFF'}`);
+            }
+
+            function startAutospin() {
+                if (gameState.isAutospinning) {
+                    stopAutospin();
+                    return;
+                }
+                
+                if (gameState.balance < parseFloat(betInput.value)) {
+                    alert("Cannot start Autospin. Insufficient funds for current bet.");
+                    return;
+                }
+
+                gameState.isAutospinning = true;
+                updateUI();
+
+                startSpin();
+                
+                gameState.autospinInterval = setInterval(() => {
+                    if (!gameState.isSpinning && gameState.isAutospinning) {
+                        startSpin();
+                    } else if (gameState.balance < parseFloat(betInput.value)) {
+                        console.warn("PRO: Autospin halted due to insufficient funds.");
+                        stopAutospin();
+                        alert("Autospin stopped. Insufficient funds.");
+                    }
+                }, ANIMATION_DURATION * 5);
+                
+                console.log("PRO: Autospin sequence started.");
+            }
+
+            function stopAutospin() {
+                if (gameState.autospinInterval) {
+                    clearInterval(gameState.autospinInterval);
+                    gameState.autospinInterval = null;
+                }
+                gameState.isAutospinning = false;
+                updateUI();
+                console.log("PRO: Autospin sequence stopped.");
+            }
+
+
+            // --- BONUS MODAL LOGIC (Unchanged) ---
+            
+            function openBonusBuyModal() {
+                if (gameState.isSpinning) return;
+                const currentBet = parseFloat(betInput.value) || 1.00;
+                gameState.currentBet = currentBet; 
+                bonusBuyOptionsContainer.innerHTML = '';
+                
+                BONUS_OPTIONS.forEach(option => {
+                    const calculatedCost = option.cost * currentBet;
+                    const optionElement = document.createElement('div');
+                    optionElement.classList.add('bonus-buy-option');
+                    optionElement.innerHTML = `
+                        <div class="bonus-buy-option-details">
+                            ${option.name}
+                            <span>Cost: $${calculatedCost.toFixed(2)} (${option.cost}x)</span>
+                        </div>
+                        <button class="bonus-buy-button ${option.id === 'battle' ? 'battle-bonus' : ''}" 
+                                data-bonus-id="${option.id}" 
+                                data-cost="${calculatedCost}">
+                            Buy
+                        </button>
+                    `;
+                    bonusBuyOptionsContainer.appendChild(optionElement);
+                });
+                
+                bonusBuyModal.style.display = 'flex';
+            }
+            
+            function closeBonusBuyModal() {
+                bonusBuyModal.style.display = 'none';
+            }
+
+            function handleBonusPurchaseClick(event) {
+                if (!event.target.classList.contains('bonus-buy-button')) return;
+                
+                const bonusId = event.target.dataset.bonus-id;
+                const cost = parseFloat(event.target.dataset.cost);
+                
+                if (gameState.balance < cost) {
+                    console.warn(`PRO: Insufficient funds for Bonus Buy. Need $${cost.toFixed(2)}`);
+                    alert(`Insufficient funds for Bonus Buy.\nCost: $${cost.toFixed(2)}`);
+                    return;
+                }
+                
+                gameState.balance -= cost;
+                gameState.currentSpinWin = 0;
+                gameState.isSpinning = true; 
+                stopAutospin();
+                
+                console.log(`PRO: Bonus '${bonusId}' Purchased for $${cost.toFixed(2)}. Starting bonus...`);
+                
+                closeBonusBuyModal();
+                updateUI();
+                
+                if (bonusId === 'battle') {
+                    openBattleBonusModal();
+                } else {
+                    triggerBonus(bonusId, false);
+                }
+            }
+            
+            function openBattleBonusModal() {
+                battleBonusModal.style.display = 'flex';
+            }
+            
+            function closeBattleBonusModal() {
+                battleBonusModal.style.display = 'none';
+            }
+            
+            function handleBattleBonusChoice(event) {
+                const choice = event.target.dataset.choice;
+                if (!choice) return;
+                
+                console.log(`PRO: Super Bonus selected: ${choice}`);
+                closeBattleBonusModal();
+                
+                triggerBonus(choice, true);
+            }
+
+
+            // --- TUMBLE & WIN LOGIC (Uses RNG) ---
+
+            async function checkWinsAndTumble() {
+                
+                // --- ALIEN "BOMB" TRIGGER (Tumble 0) ---
+                if (gameState.activeBonus === 'alien' && gameState.currentTumbleCount === 0) {
+                    let bombValue = 0;
+                    gridCells.flat().forEach(cell => {
+                        if (cell.childNodes[1].nodeValue === SYMBOLS.H2) {
+                            bombValue += ALIEN_BOMB_MULTIPLIERS[Math.floor(RNG.nextFloat() * ALIEN_BOMB_MULTIPLIERS.length)];
+                        }
+                    });
+                    
+                    if (bombValue > 0) {
+                        console.log(`PRO: Alien Bomb! +${bombValue}x`);
+                        gameState.globalMultiplier += bombValue;
+                        updateUI();
+                        alert(`ALIEN BOMB!\nMultiplier increased by +${bombValue}x!`);
+                        await sleep(ANIMATION_DURATION);
+                    }
+                }
+                
+                // --- ZEUS TRIGGER LOGIC (Tumble 0) ---
+                if (gameState.activeBonus === 'zeus' && gameState.currentTumbleCount === 0) {
+                    let newReelsTriggered = false;
+                    let reelsToTrigger = new Set();
+
+                    for (let c = 0; c < GRID_COLS; c++) {
+                        if (gameState.zeusMultipliers[c] === 1) { 
+                            for (let r = 0; r < GRID_ROWS; r++) {
+                                if (gridCells[r][c].childNodes[1].nodeValue === SYMBOLS.H1) {
+                                    reelsToTrigger.add(c);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    for (const c of reelsToTrigger) {
+                        newReelsTriggered = true;
+                        
+                        const val1 = RNG.range(2, 100); 
+                        const val2 = RNG.range(2, 100); 
+                        const winnerVal = (RNG.nextFloat() < 0.5) ? val1 : val2;
+                        
+                        gameState.zeusMultipliers[c] = winnerVal;
+                        
+                        console.log(`PRO: Zeus Battle on Reel ${c+1}! ${val1} vs ${val2}. Winner: ${winnerVal}x`);
+                        alert(`Zeus Battle on Reel ${c+1}!\n${val1}x vs ${val2}x\nWinner: ${winnerVal}x\n\nReel ${c+1} is now a ${winnerVal}x Sticky Wild Reel!`);
+                        
+                        for (let r = 0; r < GRID_ROWS; r++) {
+                            setCellSymbol(gridCells[r][c], SYMBOLS.WD);
+                        }
+                    }
+                    
+                    if (newReelsTriggered) {
+                        updateUI(); 
+                        await sleep(ANIMATION_DURATION);
+                    }
+                }
+                
+                // --- BONUS TRIGGER CHECK (Tumble 0) ---
+                if (!gameState.isInFreeSpins && gameState.currentTumbleCount === 0) {
+                    const triggeredBonus = checkForBonusTrigger();
+                    if (triggeredBonus) {
+                        gameState.isSpinning = false;
+                        stopAutospin();
+                        triggerBonus(triggeredBonus, false);
+                        return; 
+                    }
+                }
+
+                // --- REGULAR WIN CHECK ---
+                const winningCombos = findWaysWins();
+                
+                if (winningCombos.length === 0) {
+                    // No more tumbles
+                    console.log("PRO: No more tumbles.");
+                    
+                    if (gameState.isInFreeSpins) {
+                        if (gameState.freeSpinsRemaining === 0) {
+                            if (gameState.activeBonus === 'cleopatra') endCleopatraBonus();
+                            if (gameState.activeBonus === 'zeus') endZeusBonus();
+                            if (gameState.activeBonus === 'cowboy') endCowboyBonus();
+                            if (gameState.activeBonus === 'alien') endAlienBonus();
+                        } else {
+                            gameState.isSpinning = false; 
+                            updateUI();
+                            if (gameState.isAutospinning) startSpin();
+                        }
+                    } else {
+                        gameState.isSpinning = false; 
+                        updateUI();
+                        if (gameState.isAutospinning) startSpin();
+                    }
+                    return;
+                }
+
+                // --- WINS FOUND ---
+                gameState.currentTumbleCount++;
+                
+                if (gameState.activeBonus === 'alien') {
+                    gameState.globalMultiplier++;
+                    console.log(`PRO: Alien Tumble! Multiplier +1 (Total: ${gameState.globalMultiplier}x)`);
+                    updateUI(); 
+                }
+                
+                let tumbleWin = 0;
+                let cellsToRemove = new Set();
+
+                for (const combo of winningCombos) {
+                    
+                    let totalComboMultiplier = 1; 
+                    
+                    if (gameState.activeBonus === 'zeus') {
+                        let comboReelMulti = 1;
+                        const reelsInWin = new Set();
+                        combo.cells.forEach(cell => reelsInWin.add(parseInt(cell.dataset.c)));
+                        reelsInWin.forEach(c => { comboReelMulti *= gameState.zeusMultipliers[c]; });
+                        totalComboMultiplier = comboReelMulti;
+                    } 
+                    else if (gameState.activeBonus === 'cowboy') {
+                        let comboCellMulti = 0; 
+                        combo.cells.forEach(cell => {
+                            const r = parseInt(cell.dataset.r);
+                            const c = parseInt(cell.dataset.c);
+                            comboCellMulti += gameState.cowboyMultipliers[r][c];
+                        });
+                        if (comboCellMulti > 0) totalComboMultiplier = comboCellMulti;
+                    }
+                    else if (gameState.activeBonus === 'alien') {
+                        totalComboMultiplier = gameState.globalMultiplier; 
+                    }
+
+                    let winAmount = gameState.currentBet * (combo.length / 3) * totalComboMultiplier; 
+                    tumbleWin += winAmount;
+                    
+                    for (const cell of combo.cells) {
+                        cellsToRemove.add(cell);
+                    }
+                    
+                    // --- CLEO LOGIC ---
+                    if (gameState.activeBonus === 'cleopatra' && 
+                        gameState.currentTumbleCount >= CLEO_TUMBLE_REQUIREMENT && 
+                        combo.symbolKey) 
+                    {
+                        if (!gameState.resurrectedSymbols.has(combo.symbolKey)) {
+                            gameState.resurrectedSymbols.add(combo.symbolKey);
+                            gameState.freeSpinsRemaining += CLEO_RESURRECTION_SPIN_AWARD;
+                            console.log(`PRO: Cleo Resurrection! (Tumble ${gameState.currentTumbleCount}) ${combo.symbolKey} (${combo.symbol}) is now WILD. +2 Spins!`);
+                        }
+                    }
+                }
+                
+                // --- COWBOY CELL UPGRADE ---
+                if (gameState.activeBonus === 'cowboy') {
+                    for (const cell of cellsToRemove) {
+                        const r = parseInt(cell.dataset.r);
+                        const c = parseInt(cell.dataset.c);
+                        const currentMulti = gameState.cowboyMultipliers[r][c];
+                        
+                        if (currentMulti === 0) {
+                            gameState.cowboyMultipliers[r][c] = 2;
+                        } else if (currentMulti < COWBOY_MAX_CELL_MULTIPLIER) {
+                            gameState.cowboyMultipliers[r][c] *= 2;
+                        }
+                    }
+                }
+                
+                
+                if (gameState.isInFreeSpins) {
+                    gameState.bonusTotalWin += tumbleWin;
+                } else {
+                    gameState.currentSpinWin += tumbleWin;
+                }
+                gameState.balance += tumbleWin; 
+                
+                cellsToRemove.forEach(cell => cell.classList.add('winning'));
+                
+                updateUI();
+                
+                await sleep(ANIMATION_DURATION * 2);
+
+                await tumbleSymbols(cellsToRemove);
+                
+                await sleep(ANIMATION_DURATION);
+                
+                checkWinsAndTumble();
+            }
+
+            function findWaysWins() {
+                const winningCombos = [];
+                const reel1Symbols = new Set();
+                for (let r = 0; r < GRID_ROWS; r++) {
+                    reel1Symbols.add(gridCells[r][0].childNodes[1].nodeValue);
+                }
+
+                for (const symbol of reel1Symbols) {
+                    if (symbol === SYMBOLS.WD || symbol === SYMBOLS.SC) continue;
+
+                    let connectedReels = 1;
+                    let winningCells = [];
+
+                    for (let r = 0; r < GRID_ROWS; r++) {
+                        const cell = gridCells[r][0];
+                        const cellSymbol = cell.childNodes[1].nodeValue;
+                        if (cellSymbol === symbol || cellSymbol === SYMBOLS.WD) {
+                            winningCells.push(cell);
+                        }
+                    }
+
+                    for (let c = 1; c < GRID_COLS; c++) {
+                        let reelHasSymbol = false;
+                        let cellsInReel = [];
+                        for (let r = 0; r < GRID_ROWS; r++) {
+                            const cell = gridCells[r][c];
+                            const cellSymbol = cell.childNodes[1].nodeValue;
+                            if (cellSymbol === symbol || cellSymbol === SYMBOLS.WD) {
+                                reelHasSymbol = true;
+                                cellsInReel.push(cell);
+                            }
+                        }
+
+                        if (reelHasSymbol) {
+                            connectedReels++;
+                            winningCells.push(...cellsInReel);
+                        } else {
+                            break; 
+                        }
+                    }
+
+                    if (connectedReels >= 3) {
+                        const symbolKey = Object.keys(SYMBOLS).find(key => SYMBOLS[key] === symbol);
+                        
+                        console.log(`PRO: Found ${connectedReels}-of-a-kind win for symbol ${symbol}`);
+                        winningCombos.push({
+                            symbol: symbol,
+                            symbolKey: symbolKey, 
+                            length: connectedReels,
+                            cells: winningCells.filter(cell => cell.dataset.c < connectedReels)
+                        });
+                    }
+                }
+                return winningCombos;
+            }
+
+            function tumbleSymbols(cellsToRemove) {
+                return new Promise(resolve => {
+                    cellsToRemove.forEach(cell => {
+                        cell.classList.remove('winning');
+                        cell.classList.add('empty');
+                        setCellSymbol(cell, ''); 
+                        cell.style.opacity = 0;
+                    });
+                    
+                    let symbolGenerator = getRandomBaseSymbol;
+                    if (gameState.activeBonus === 'cleopatra') {
+                        symbolGenerator = getCleoSymbol;
+                    } else if (gameState.activeBonus === 'cowboy') {
+                        symbolGenerator = getCowboySymbol;
+                    } else if (gameState.activeBonus === 'alien') {
+                        symbolGenerator = getAlienSymbol;
+                    } else if (gameState.activeBonus === 'zeus') {
+                        symbolGenerator = getRandomBaseSymbol;
+                    }
+
+                    for (let c = 0; c < GRID_COLS; c++) {
+                        let emptyRow = GRID_ROWS - 1; 
+                        
+                        for (let r = GRID_ROWS - 1; r >= 0; r--) {
+                            const cell = gridCells[r][c];
+                            if (!cell.classList.contains('empty')) {
+                                if (emptyRow !== r) {
+                                    const targetCell = gridCells[emptyRow][c];
+                                    setCellSymbol(targetCell, cell.childNodes[1].nodeValue);
+                                    targetCell.style.opacity = 1;
+                                    targetCell.classList.remove('empty');
+                                    
+                                    setCellSymbol(cell, '');
+                                    cell.style.opacity = 0;
+                                    cell.classList.add('empty');
+                                }
+                                emptyRow--;
+                            }
+                        }
+                        
+                        for (let r = emptyRow; r >= 0; r--) {
+                            const cell = gridCells[r][c];
+                            
+                            if (gameState.activeBonus === 'zeus' && gameState.zeusMultipliers[c] > 1) {
+                                setCellSymbol(cell, SYMBOLS.WD);
+                            } else {
+                                setCellSymbol(cell, symbolGenerator()); 
+                            }
+                            
+                            cell.style.opacity = 1;
+                            cell.classList.remove('empty');
+                        }
+                    }
+                    
+                    setTimeout(resolve, ANIMATION_DURATION);
+                });
+            }
+
+            // --- Utility ---
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            // --- UI BUTTON HANDLERS ---
+            spinButton.addEventListener(clickEvent, startSpin);
+            autospinButton.addEventListener(clickEvent, startAutospin); 
+            maxBetButton.addEventListener(clickEvent, setMaxBet); 
+            volumeButton.addEventListener(clickEvent, toggleVolume); 
+            menuButton.addEventListener(clickEvent, () => { alert("Menu not yet implemented."); });
+
+            bonusBuyButton.addEventListener(clickEvent, openBonusBuyModal); 
+            bonusBuyCloseButton.addEventListener(clickEvent, closeBonusBuyModal); 
+            bonusBuyOptionsContainer.addEventListener(clickEvent, handleBonusPurchaseClick); 
+            
+            battleBonusOptionsContainer.addEventListener(clickEvent, handleBattleBonusChoice);
+            
+            // --- BONUS ENGINE LOGIC (Unchanged) ---
+
+            function createBlankGridArray(fillValue) {
+                return Array(GRID_ROWS).fill(null).map(() => Array(GRID_COLS).fill(fillValue));
+            }
+
+            function triggerBonus(bonusId, isSuper = false) { 
+                console.log(`PRO: --- BONUS '${bonusId}' ACTIVATED (Super: ${isSuper}) ---`);
+                gameState.activeBonus = bonusId; 
+                gameState.currentSpinWin = 0;
+                gameState.bonusTotalWin = 0;
+                
+                gameState.resurrectedSymbols.clear();
+                gameState.zeusMultipliers = [1, 1, 1, 1, 1, 1];
+                gameState.cowboyMultipliers = createBlankGridArray(0);
+                gameState.globalMultiplier = 1;
+                gameState.currentTumbleCount = 0;
+
+                switch(bonusId) {
+                    case 'cleopatra': startCleopatraBonus(isSuper); break;
+                    case 'zeus': startZeusBonus(isSuper); break;
+                    case 'cowboy': startCowboyBonus(isSuper); break;
+                    case 'alien': startAlienBonus(isSuper); break;
+                    default:
+                        console.error(`PRO: Unknown bonusId: ${bonusId}`);
+                        gameState.isSpinning = false;
+                        gameState.activeBonus = null;
+                        updateUI();
+                }
+            }
+
+            // 1. CLEOPATRA BONUS (Uses RNG)
+            function startCleopatraBonus(isSuper = false) {
+                console.log("PRO: Starting Cleopatra Bonus...");
+                gameState.isInFreeSpins = true;
+                
+                let startSpins = CLEO_STARTING_SPINS;
+                let alertMsg = `Cleopatra Bonus Started! (Trigger: 3+ ${SYMBOLS.SC})
+- 10 Free Spins
+- 4 consecutive tumbles = Resurrection (+Wild, +2 Spins)!`;
+
+                if (isSuper) {
+                    const heroKeys = ['H1', 'H2', 'H3'];
+                    const randomKey = heroKeys[Math.floor(RNG.nextFloat() * heroKeys.length)];
+                    gameState.resurrectedSymbols.add(randomKey);
+                    startSpins += CLEO_RESURRECTION_SPIN_AWARD;
+                    
+                    alertMsg = `SUPER Cleopatra Bonus! (Trigger: 3+ ${SYMBOLS.SC})
+- 12 Free Spins!
+- ${SYMBOLS[randomKey]} symbol starts as a WILD!
+- 4 consecutive tumbles = Resurrection!`;
+                }
+                
+                gameState.freeSpinsRemaining = startSpins; 
+                alert(alertMsg);
+                
+                gameState.isSpinning = false; 
+                updateUI();
+            }
+            
+            function endCleopatraBonus() {
+                console.log(`PRO: Cleopatra Bonus Ended. Total Win: $${gameState.bonusTotalWin.toFixed(2)}`);
+                alert(`Bonus Complete!\nTotal Win: $${gameState.bonusTotalWin.toFixed(2)}`);
+                
+                gameState.isInFreeSpins = false;
+                gameState.freeSpinsRemaining = 0;
+                gameState.activeBonus = null;
+                gameState.isSpinning = false;
+                updateUI();
+            }
+            
+            // 2. ZEUS BONUS (Uses RNG)
+            function startZeusBonus(isSuper = false) {
+                console.log("PRO: Starting Zeus Bonus...");
+                gameState.isInFreeSpins = true;
+                gameState.freeSpinsRemaining = ZEUS_STARTING_SPINS; 
+                
+                let alertMsg = `Zeus Bonus Started! (Trigger: 3+ ${SYMBOLS.H1})
+- 10 Free Spins
+- Land ⚡️ to trigger a battle for a Sticky Wild Multiplier Reel!`;
+                
+                if (isSuper) {
+                    gameState.zeusMultipliers[2] = 5; 
+                    alertMsg = `SUPER Zeus Bonus! (Trigger: 3+ ${SYMBOLS.H1})
+- 10 Free Spins
+- Reel 3 starts as a 5x Sticky Wild!
+- Land ⚡️ on other reels to trigger battles!`;
+                }
+                
+                alert(alertMsg);
+                gameState.isSpinning = false; 
+                updateUI();
+            }
+            
+            function endZeusBonus() {
+                console.log(`PRO: Zeus Bonus Ended. Total Win: $${gameState.bonusTotalWin.toFixed(2)}`);
+                alert(`Bonus Complete!\nTotal Win: $${gameState.bonusTotalWin.toFixed(2)}`);
+                
+                gameState.isInFreeSpins = false;
+                gameState.freeSpinsRemaining = 0;
+                gameState.activeBonus = null;
+                gameState.isSpinning = false;
+                updateUI();
+            }
+            
+            // 3. COWBOY BONUS (Uses RNG)
+            function startCowboyBonus(isSuper = false) {
+                console.log("PRO: Starting Cowboy Bonus...");
+                gameState.isInFreeSpins = true;
+                gameState.freeSpinsRemaining = COWBOY_STARTING_SPINS;
+                
+                let alertMsg = `Cowboy Bonus Started! (Trigger: 3+ ${SYMBOLS.H3})
+- 10 Free Spins
+- Winning cells get sticky, doubling multipliers (2x, 4x... 128x)!
+- Win multipliers are ADDED together.`;
+
+                if (isSuper) {
+                    const r = RNG.range(0, GRID_ROWS - 2); 
+                    const c = RNG.range(0, GRID_COLS - 2); 
+                    gameState.cowboyMultipliers[r][c] = 4;
+                    gameState.cowboyMultipliers[r+1][c] = 4;
+                    gameState.cowboyMultipliers[r][c+1] = 4;
+                    gameState.cowboyMultipliers[r+1][c+1] = 4;
+                    
+                    alertMsg = `SUPER Cowboy Bonus! (Trigger: 3+ ${SYMBOLS.H3})
+- 10 Free Spins
+- A 2x2 block starts at 4x!
+- Winning cells get sticky, doubling multipliers!`;
+                }
+                
+                alert(alertMsg);
+                gameState.isSpinning = false; 
+                updateUI();
+            }
+            
+            function endCowboyBonus() {
+                console.log(`PRO: Cowboy Bonus Ended. Total Win: $${gameState.bonusTotalWin.toFixed(2)}`);
+                alert(`Bonus Complete!\nTotal Win: $${gameState.bonusTotalWin.toFixed(2)}`);
+                
+                gameState.isInFreeSpins = false;
+                gameState.freeSpinsRemaining = 0;
+                gameState.activeBonus = null;
+                gameState.isSpinning = false;
+                updateUI();
+            }
+            
+            // 4. ALIEN BONUS (Unchanged)
+            function startAlienBonus(isSuper = false) {
+                console.log("PRO: Starting Alien Bonus...");
+                gameState.isInFreeSpins = true;
+                gameState.freeSpinsRemaining = ALIEN_STARTING_SPINS;
+                
+                let alertMsg = `Alien Bonus Started! (Trigger: 3+ ${SYMBOLS.H2})
+- 10 Free Spins
+- Global Multiplier starts at 1x.
+- Every TUMBLE increases the multiplier by +1.
+- Every ALIEN (👽) symbol adds a random multiplier (3x-500x)!`;
+                
+                if (isSuper) {
+                    gameState.globalMultiplier = 10; 
+                    alertMsg = `SUPER Alien Bonus! (Trigger: 3+ ${SYMBOLS.H2})
+- 10 Free Spins
+- Global Multiplier starts at 10x!
+- Every TUMBLE increases the multiplier by +1.
+- Every ALIEN (👽) symbol adds a random multiplier!`;
+                } else {
+                    gameState.globalMultiplier = 1;
+                }
+                
+                alert(alertMsg);
+                gameState.isSpinning = false; 
+                updateUI();
+            }
+            
+            function endAlienBonus() {
+                console.log(`PRO: Alien Bonus Ended. Total Win: $${gameState.bonusTotalWin.toFixed(2)}`);
+                alert(`Bonus Complete!\nTotal Win: $${gameState.bonusTotalWin.toFixed(2)}`);
+                
+                gameState.isInFreeSpins = false;
+                gameState.freeSpinsRemaining = 0;
+                gameState.activeBonus = null;
+                gameState.isSpinning = false;
+                updateUI();
+            }
+
+
+            // --- INITIALIZATION ---
+            initializeGrid();
+            updateUI();
+            console.log(`PRO: Multiverse Mayhem v3.0.7-m (Weighted RNG) Initialized. Current Seed: ${RNG_SEED}`);
+
+        });
+    </script>
+</body>
+</html>
